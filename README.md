@@ -6,6 +6,12 @@
 go get github.com/lordtor/audit-sdk-go@v0.1.0
 ```
 
+## Границы ответственности
+
+- SDK — **контракт для продюсеров**: событие, валидация до публикации, маскирование и публикация с обязательным `PubAck`.
+- Dual-read версий v1–v4 и backfill исторических событий делает **audit-service** на стороне consume'ра.
+- SDK **не хранит и не ретраит** события: при ошибке продюсер получает её из `Write` и сам выбирает политику повтора.
+
 ## Быстрый старт
 
 ```go
@@ -60,4 +66,17 @@ func main() {
 - `ValidateEvent(event)` — валидация со стандартными ключами metadata; `RedactString`, `RedactMap`, `RedactValue`, `ContainsPII`, `ContainsPIIValue` доступны напрямую.
 - `FromContext(ctx)` / `FromHTTP(r)` возвращают `Identity` с полями `Apply(*Event)`. Источники: `WithValues`, `ContextKey`, строковые context values и OTel `SpanFromContext`; для HTTP — `X-Forwarded-For`, `User-Agent`, `X-Request-Id`. Домены и имена сервисов в SDK не хардкодятся.
 
-Разработка: `go test ./...`, `go vet ./...`.
+## Документация
+
+- [AGENTS.md](AGENTS.md) — правила для агентов, стек и структура модуля.
+- [INDEX.md](INDEX.md) — аннотированное оглавление.
+- [PROJECT_MAP.md](PROJECT_MAP.md) — место в платформе, модули и потоки данных.
+- [DESIGN.md](DESIGN.md) — форма события как дизайн-контракт.
+- [docs/01-project-overview.md](docs/01-project-overview.md) — цель, границы и потребители.
+- [docs/02-architecture.md](docs/02-architecture.md) — компоненты и поток публикации.
+- [docs/03-api.md](docs/03-api.md) — публичный API, wire-типы и обязательные поля v4.
+- [docs/04-development.md](docs/04-development.md) — команды, тесты, проверка документации и выпуск тега.
+- [docs/05-operations.md](docs/05-operations.md) — подключение, версионирование, совместимость.
+- [CHANGELOG.md](CHANGELOG.md) — история релизов.
+
+Разработка: `go test ./...`, `go vet ./...`, `bash scripts/docs-no-real-urls.sh docs *.md`.
