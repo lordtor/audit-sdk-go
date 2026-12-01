@@ -106,7 +106,7 @@ func FromContext(ctx context.Context) Identity {
 }
 
 // FromHTTP extracts identity values from HTTP headers and the request context.
-// X-Forwarded-For, User-Agent and X-Request-Id are the platform headers;
+// X-Forwarded-For, User-Agent, X-Request-Id and X-Session-Id are platform headers;
 // context values and OTel span take precedence for explicit identity fields.
 func FromHTTP(r *http.Request) Identity {
 	if r == nil {
@@ -118,6 +118,9 @@ func FromHTTP(r *http.Request) Identity {
 	}
 	if id.RequestID == "" {
 		id.RequestID = strings.TrimSpace(r.Header.Get("X-Request-Id"))
+	}
+	if id.SessionID == "" {
+		id.SessionID = strings.TrimSpace(r.Header.Get("X-Session-Id"))
 	}
 	if id.ActorIP == "" {
 		id.ActorIP = firstForwardedFor(r.Header.Get("X-Forwarded-For"))
