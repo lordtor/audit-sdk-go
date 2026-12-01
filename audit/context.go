@@ -32,6 +32,7 @@ type Identity struct {
 	ActorIP        string
 	ActorUserAgent string
 	SessionID      string
+	OperationID    string
 	AuthMethod     string
 	RequestID      string
 
@@ -57,7 +58,7 @@ func (i Identity) Apply(event *Event) {
 		{&event.Actor, i.Actor}, {&event.ActorType, i.ActorType},
 		{&event.ActorLogin, i.ActorLogin}, {&event.ActorIP, i.ActorIP},
 		{&event.ActorUserAgent, i.ActorUserAgent}, {&event.SessionID, i.SessionID},
-		{&event.AuthMethod, i.AuthMethod}, {&event.RequestID, i.RequestID},
+		{&event.OperationID, i.OperationID}, {&event.AuthMethod, i.AuthMethod}, {&event.RequestID, i.RequestID},
 		{&event.InitiatorID, i.InitiatorID}, {&event.InitiatorType, i.InitiatorType},
 		{&event.InitiatorLogin, i.InitiatorLogin}, {&event.InitiatorIP, i.InitiatorIP},
 		{&event.TraceID, i.TraceID}, {&event.SpanID, i.SpanID},
@@ -81,6 +82,7 @@ func FromContext(ctx context.Context) Identity {
 		ActorIP:        validIP(firstString(ctx, "actor_ip", "ip", "client_ip", "remote_addr")),
 		ActorUserAgent: firstString(ctx, "user_agent", "http_user_agent", "actor_user_agent"),
 		SessionID:      firstString(ctx, "session_id"),
+		OperationID:    firstString(ctx, "operation_id"),
 		AuthMethod:     validEnum(firstString(ctx, "auth_method"), auditAuthMethods),
 		RequestID:      firstString(ctx, "request_id"),
 		InitiatorID:    firstString(ctx, "initiator_id", "initiator_sub", "actor_sub", "sub", "user_id", "actor"),
@@ -121,6 +123,9 @@ func FromHTTP(r *http.Request) Identity {
 	}
 	if id.SessionID == "" {
 		id.SessionID = strings.TrimSpace(r.Header.Get("X-Session-Id"))
+	}
+	if id.OperationID == "" {
+		id.OperationID = strings.TrimSpace(r.Header.Get("X-Operation-Id"))
 	}
 	if id.ActorIP == "" {
 		id.ActorIP = firstForwardedFor(r.Header.Get("X-Forwarded-For"))

@@ -91,6 +91,7 @@ type Event struct {
 	ActorIP        string `json:"actor_ip,omitempty"`
 	ActorUserAgent string `json:"actor_user_agent,omitempty"`
 	SessionID      string `json:"session_id,omitempty"`
+	OperationID    string `json:"operation_id,omitempty"`
 	AuthMethod     string `json:"auth_method,omitempty"`
 	InitiatorLogin string `json:"initiator_login,omitempty"`
 	InitiatorIP    string `json:"initiator_ip,omitempty"`

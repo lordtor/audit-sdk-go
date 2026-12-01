@@ -54,6 +54,7 @@ func TestValidateEvent(t *testing.T) {
 		"initiator":    func(e *Event) { e.InitiatorID = "" },
 		"auth method":  func(e *Event) { e.AuthMethod = "magic" },
 		"actor ip":     func(e *Event) { e.ActorIP = "999.1.1.1" },
+		"operation id": func(e *Event) { e.OperationID = "bad operation" },
 		"parent id":    func(e *Event) { e.ParentEventID = "not-a-uuid" },
 		"event id":     func(e *Event) { e.EventID = "not-a-uuid" },
 		"occurred at":  func(e *Event) { e.OccurredAt = "yesterday" },
@@ -208,13 +209,14 @@ func TestRedaction(t *testing.T) {
 
 func TestFromContextAndHTTP(t *testing.T) {
 	ctx := WithValues(context.Background(), map[string]any{
-		"actor_sub":   "user-1",
-		"login":       "alice",
-		"actor_ip":    "192.0.2.10",
-		"user_agent":  "test-agent",
-		"session_id":  "sess-1",
-		"auth_method": AuthMethodOIDC,
-		"actor_type":  ActorTypeUser,
+		"actor_sub":    "user-1",
+		"login":        "alice",
+		"actor_ip":     "192.0.2.10",
+		"user_agent":   "test-agent",
+		"session_id":   "sess-1",
+		"operation_id": "op-1",
+		"auth_method":  AuthMethodOIDC,
+		"actor_type":   ActorTypeUser,
 	})
 	traceID, err := trace.TraceIDFromHex("0123456789abcdef0123456789abcdef")
 	if err != nil {
@@ -228,14 +230,14 @@ func TestFromContextAndHTTP(t *testing.T) {
 	ctx = trace.ContextWithSpanContext(ctx, sc)
 	id := FromContext(ctx)
 	if id.Actor != "user-1" || id.ActorLogin != "alice" || id.ActorIP != "192.0.2.10" ||
-		id.ActorType != ActorTypeUser || id.SessionID != "sess-1" || id.AuthMethod != AuthMethodOIDC ||
+		id.ActorType != ActorTypeUser || id.SessionID != "sess-1" || id.OperationID != "op-1" || id.AuthMethod != AuthMethodOIDC ||
 		id.TraceID != traceID.String() || id.SpanID != spanID.String() {
 		t.Fatalf("identity=%+v", id)
 	}
 	ev := validV4()
 	ev.Actor = ""
 	id.Apply(&ev)
-	if ev.Actor != "user-1" || ev.ActorLogin != "alice" {
+	if ev.Actor != "user-1" || ev.ActorLogin != "alice" || ev.OperationID != "op-1" {
 		t.Fatalf("event not enriched: %+v", ev)
 	}
 
@@ -243,8 +245,9 @@ func TestFromContextAndHTTP(t *testing.T) {
 	req.Header.Set("X-Forwarded-For", "198.51.100.7, 203.0.113.1")
 	req.Header.Set("User-Agent", "http-agent")
 	req.Header.Set("X-Request-Id", "req-1")
+	req.Header.Set("X-Operation-Id", "op-http")
 	fromHTTP := FromHTTP(req)
-	if fromHTTP.ActorIP != "198.51.100.7" || fromHTTP.ActorUserAgent != "http-agent" || fromHTTP.RequestID != "req-1" {
+	if fromHTTP.ActorIP != "198.51.100.7" || fromHTTP.ActorUserAgent != "http-agent" || fromHTTP.RequestID != "req-1" || fromHTTP.OperationID != "op-http" {
 		t.Fatalf("http identity=%+v", fromHTTP)
 	}
 }

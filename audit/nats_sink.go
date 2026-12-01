@@ -203,7 +203,7 @@ func validateEvent(event Event, metadataKeys map[string]struct{}) (Event, error)
 		"tool_id": event.ToolID, "version": event.ToolVersion,
 		"audience": event.Audience, "subject": event.Subject, "on_behalf_of": event.OnBehalfOf,
 		"initiator_id": event.InitiatorID, "initiator_type": event.InitiatorType,
-		"actor_login": event.ActorLogin, "session_id": event.SessionID, "auth_method": event.AuthMethod,
+		"actor_login": event.ActorLogin, "session_id": event.SessionID, "operation_id": event.OperationID, "auth_method": event.AuthMethod,
 		"initiator_login": event.InitiatorLogin, "service_version": event.ServiceVersion,
 		"deployment_environment": event.DeploymentEnvironment, "k8s_pod": event.K8sPod,
 		"http_method": event.HTTPMethod, "request_id": event.RequestID,
@@ -306,7 +306,7 @@ func validateEvent(event Event, metadataKeys map[string]struct{}) (Event, error)
 	}
 	for _, field := range []*string{
 		&event.OccurredAt, &event.ActorLogin, &event.ActorIP, &event.ActorUserAgent,
-		&event.SessionID, &event.AuthMethod, &event.InitiatorLogin, &event.InitiatorIP,
+		&event.SessionID, &event.OperationID, &event.AuthMethod, &event.InitiatorLogin, &event.InitiatorIP,
 		&event.ServiceVersion, &event.DeploymentEnvironment, &event.K8sPod,
 		&event.HTTPMethod, &event.HTTPRoute, &event.RequestID,
 		&event.Resource, &event.ResourceID, &event.ChangeSummary, &event.ParentEventID,
