@@ -7,14 +7,15 @@ import (
 )
 
 var (
-	jwtLike       = regexp.MustCompile(`eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`)
-	emailLike     = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
-	phoneLike     = regexp.MustCompile(`(^|[^A-Za-z0-9])((?:\+?[0-9]{1,3}[\s.-]+)?(?:\([0-9]{3}\)|[0-9]{3})[\s.-]+[0-9]{3}[\s.-]+[0-9]{4})([^A-Za-z0-9]|$)`)
-	ssnLike       = regexp.MustCompile(`\b\d{3}-\d{2}-\d{4}\b`)
-	addressLike   = regexp.MustCompile(`(?i)\b\d+\s+[A-Za-z][A-Za-z0-9 .'-]{3,}\s+(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|ct|court|way|pl|place)\b`)
-	credentialSet = regexp.MustCompile(`(?i)\b(authorization|access[_-]?token|refresh[_-]?token|api[_-]?key|client[_-]?secret|password|secret|token|credential)\b(\s*[:=]\s*)[^\r\n]*`)
-	bearerLike    = regexp.MustCompile(`(?i)\bbearer\s+[A-Za-z0-9._+/=-]+`)
-	camelCase     = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	jwtLike           = regexp.MustCompile(`eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`)
+	emailLike         = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
+	phoneLike         = regexp.MustCompile(`(^|[^A-Za-z0-9])((?:\+?[0-9]{1,3}[\s.-]+)?(?:\([0-9]{3}\)|[0-9]{3})[\s.-]+[0-9]{3}[\s.-]+[0-9]{4})([^A-Za-z0-9]|$)`)
+	ssnLike           = regexp.MustCompile(`\b\d{3}-\d{2}-\d{4}\b`)
+	addressLike       = regexp.MustCompile(`(?i)\b\d+\s+[A-Za-z][A-Za-z0-9 .'-]{3,}\s+(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|ct|court|way|pl|place)\b`)
+	credentialSet     = regexp.MustCompile(`(?i)\b(authorization|access[_-]?token|refresh[_-]?token|api[_-]?key|client[_-]?secret|password|secret|token|credential)\b(\s*[:=]\s*)\S[^\r\n]*`)
+	bearerLike        = regexp.MustCompile(`(?i)\bbearer\s+[A-Za-z0-9._+/=-]+`)
+	camelCase         = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	redactionMarkerRe = regexp.MustCompile(`\[REDACTED(?:_[A-Z]+)?\]`)
 
 	secretKeys = map[string]struct{}{
 		"authorization": {}, "access_token": {}, "refresh_token": {}, "token": {}, "jwt": {},
@@ -148,6 +149,7 @@ func ContainsPII(s string) bool {
 	if s == "" {
 		return false
 	}
+	s = redactionMarkerRe.ReplaceAllString(s, "")
 	return jwtLike.MatchString(s) || emailLike.MatchString(s) || ssnLike.MatchString(s) || addressLike.MatchString(s) || phoneLike.MatchString(s) || bearerLike.MatchString(s) || credentialSet.MatchString(s)
 }
 
